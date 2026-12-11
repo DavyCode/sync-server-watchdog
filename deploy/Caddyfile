@@ -1,0 +1,3 @@
+{$SYNC_HOST} {
+	reverse_proxy sync:8080
+}

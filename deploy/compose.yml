@@ -1,0 +1,32 @@
+# Runs on the DigitalOcean server, in /opt/tradenest-sync. The pipeline sets IMAGE.
+services:
+  sync:
+    image: ${IMAGE:?IMAGE is not set}
+    restart: unless-stopped
+    # Reaps the Wine processes MetaTrader leaves behind.
+    init: true
+    env_file: /etc/tradenest-sync.env
+    volumes:
+      - accounts:/srv/tradenest
+    # Not published: only Caddy reaches it.
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    # Only the address, so the proxy never holds the secrets.
+    environment:
+      SYNC_HOST: ${SYNC_HOST:?SYNC_HOST is not set}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - sync
+
+volumes:
+  accounts:
+  caddy-data:
